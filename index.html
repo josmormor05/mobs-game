@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- HTML COPIADO -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batalla de Mobs</title>
+    <link rel="stylesheet" href="styles.css?v=3">
+</head>
+
+<body>
+    <h1>Batalla de Mobs por Turnos</h1>
+    <button id="boton-musica" class="btn-gris" style="margin-bottom: 15px;">Música: OFF</button>
+    <audio id="musica-fondo" src="https://mavfxaunsrfhfqbhqbza.supabase.co/storage/v1/object/public/musica/musica_fondo.mp3" loop></audio>
+
+    <!-- 1. PANTALLA DE LOGIN Y CREAR CUENTA -->
+    <div id="seccion-login" class="contenedor-seleccion" style="display: none;">
+        <h2>Iniciar Sesión o Crear Cuenta</h2>
+        <p>Entra con tu cuenta o crea una nueva para recibir tu ID de jugador.</p>
+
+        <div class="caja-interna">
+            <input type="text" id="input-usuario" placeholder="Nombre de usuario">
+            <input type="password" id="input-password" placeholder="Contraseña">
+            <br>
+            <button id="boton-login" class="btn-exito">Iniciar Sesión</button>
+            <button id="boton-crear-cuenta" class="btn-primario">Crear Cuenta</button>
+        </div>
+
+        <p id="mensaje-login" class="mensaje-estado"></p>
+    </div>
+
+    <!-- 2. MENÚ PRINCIPAL -->
+    <div id="seccion-menu" class="contenedor-seleccion" style="display: none;">
+        <span id="etiqueta-id-menu" class="etiqueta-id">Tu ID: -</span>
+        <h2 id="texto-bienvenida">Bienvenido</h2>
+
+        <div class="menu-principal-layout">
+            <div class="menu-botones">
+                <button id="boton-modo-bot" class="btn-naranja">Jugar contra la Máquina (Bot)</button>
+                <button id="boton-modo-online" class="btn-morado">Jugar Multijugador Online</button>
+                <button id="boton-cerrar-sesion" class="btn-gris">Cerrar Sesión</button>
+            </div>
+
+            <div class="caja-steve">
+                <p id="nombre-steve" class="nombre-steve">Jugador</p>
+                <img src="https://mavfxaunsrfhfqbhqbza.supabase.co/storage/v1/object/public/mobs-imagenes/Steve.png" alt="Steve" class="imagen-steve">
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. SALA MULTIJUGADOR ONLINE -->
+    <div id="seccion-online" class="contenedor-seleccion" style="display: none;">
+        <span id="mi-id-online" class="etiqueta-id">Tu ID: -</span>
+        <h2>Multijugador Online</h2>
+
+        <div class="caja-interna">
+            <h3>Retar a un jugador por su ID</h3>
+            <input type="number" id="input-id-rival" placeholder="Escribe el ID del rival">
+            <button id="boton-retar" class="btn-morado">Enviar Reto</button>
+        </div>
+
+        <div class="caja-interna">
+            <h3>Retos recibidos</h3>
+            <button id="boton-buscar-retos" class="btn-primario">Buscar mis retos</button>
+            <ul id="lista-retos" class="lista-retos">
+                <li><em>Pulsa "Buscar mis retos" para ver si alguien te ha retado.</em></li>
+            </ul>
+        </div>
+
+        <p id="mensaje-online" class="mensaje-estado"></p>
+        <button id="boton-volver-menu-online" class="btn-gris">Volver al Menú</button>
+    </div>
+
+    <!-- 4. SELECCIÓN DE EQUIPO (1 A 1 SIN REPETIR) -->
+    <div id="seccion-seleccion" class="contenedor-seleccion" style="display: none;">
+        <h2 id="instruccion-seleccion">Elige tus mobs</h2>
+        <div id="aviso-turno-seleccion" class="aviso-turno">Selecciona un mob disponible (no se pueden repetir)</div>
+
+        <div id="controles-seleccion">
+            <select id="selector-mobs">
+                <option value="" disabled selected>-- Elige un mob disponible --</option>
+            </select>
+            <button id="boton-elegir">Confirmar y Añadir</button>
+        </div>
+
+        <div id="visor-mob" style="display: none;">
+            <img id="mob-gif-previa" alt="GIF del mob" width="180" height="150" style="object-fit: contain;">
+            <h3 id="mob-nombre-previa" style="margin: 5px 0;"></h3>
+            <p style="margin: 3px 0;">Tipo: <span id="mob-tipo-previa"></span> | Vida: <span
+                    id="mob-vida-previa"></span> | Fuerza: <span id="mob-fuerza-previa"></span> | Daño: <span
+                    id="mob-daño-previa"></span></p>
+        </div>
+
+        <div class="equipos-resumen">
+            <div class="caja-equipo">
+                <h3 id="titulo-resumen-j1">Equipo Jugador 1 (<span id="contador-j1">0</span>/3)</h3>
+                <ul id="lista-equipo-j1">
+                    <li><em>Ningún mob elegido aún</em></li>
+                </ul>
+            </div>
+            <div class="caja-equipo">
+                <h3 id="titulo-resumen-j2">Equipo Jugador 2 (<span id="contador-j2">0</span>/3)</h3>
+                <ul id="lista-equipo-j2">
+                    <li><em>Ningún mob elegido aún</em></li>
+                </ul>
+            </div>
+        </div>
+
+        <button id="boton-cancelar-seleccion" class="btn-gris" style="margin-top: 15px;">Volver al Menú</button>
+    </div>
+
+    <!-- 5. PREPARACIÓN: ELEGIR ORDEN Y PULSAR "¡ESTOY LISTO!" -->
+    <div id="seccion-preparacion" class="contenedor-seleccion" style="display: none;">
+        <h2>Ordena tu Equipo antes de Pelear</h2>
+        <p>Usa las flechas para decidir en qué orden saldrán tus mobs. Cuando estés seguro, pulsa <strong>¡Estoy Listo!</strong></p>
+
+        <div class="caja-interna">
+            <h3>Tu orden de salida</h3>
+            <ul id="lista-orden-propio" class="lista-retos"></ul>
+        </div>
+
+        <div id="estado-listos" class="aviso-turno esperando">
+            <span id="estado-listo-j1">Jugador 1: Eligiendo orden...</span> |
+            <span id="estado-listo-j2">Jugador 2: Eligiendo orden...</span>
+        </div>
+
+        <button id="boton-listo" class="btn-exito">¡Estoy Listo!</button>
+        <button id="boton-cancelar-preparacion" class="btn-gris">Volver al Menú</button>
+    </div>
+
+    <!-- 6. ARENA DE BATALLA -->
+    <div id="seccion-batalla" style="display: none;">
+        <h2 id="texto-turno-batalla">Turno del Jugador 1</h2>
+        <div id="mensaje-batalla" class="mensaje-batalla">¡La batalla va a comenzar!</div>
+
+        <div style="margin-bottom: 20px;">
+            <button id="boton-atacar">¡Atacar!</button>
+            <br>
+            <button id="boton-reiniciar" style="display: none;">Volver al Menú</button>
+        </div>
+
+        <div class="arena">
+            <div id="tarjeta-j1" class="tarjeta-jugador turno-activo">
+                <h3 id="titulo-j1">Jugador 1</h3>
+                <h4 id="nombre-mob-j1">Nombre</h4>
+                <img id="gif-j1" class="gif-luchador" alt="Mob Jugador 1">
+
+                <p>Vida: <strong id="vida-texto-j1">0</strong> / <span id="vida-max-j1">0</span></p>
+                <div class="barra-vida-fondo">
+                    <div id="barra-vida-j1" class="barra-vida-progreso"></div>
+                </div>
+                <p>Daño: <strong id="dano-j1">0</strong> | Fuerza: <strong id="fuerza-j1">0</strong></p>
+
+                <h4>Equipo de Jugador 1:</h4>
+                <ul id="reserva-equipo-j1" class="lista-vivos"></ul>
+            </div>
+
+            <div id="tarjeta-j2" class="tarjeta-jugador">
+                <h3 id="titulo-j2">Jugador 2</h3>
+                <h4 id="nombre-mob-j2">Nombre</h4>
+                <img id="gif-j2" class="gif-luchador" alt="Mob Jugador 2">
+
+                <p>Vida: <strong id="vida-texto-j2">0</strong> / <span id="vida-max-j2">0</span></p>
+                <div class="barra-vida-fondo">
+                    <div id="barra-vida-j2" class="barra-vida-progreso"></div>
+                </div>
+                <p>Daño: <strong id="dano-j2">0</strong> | Fuerza: <strong id="fuerza-j2">0</strong></p>
+
+                <h4>Equipo de Jugador 2:</h4>
+                <ul id="reserva-equipo-j2" class="lista-vivos"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <script src="main.js"></script>
+</body>
+
+</html>
